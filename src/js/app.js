@@ -179,10 +179,12 @@ async function bootstrap() {
     if (typeof window.Neutralino?.window?.setSize === 'function') {
       try {
         await Promise.race([
-          window.Neutralino.window.setSize({ width: 1200, height: 760 }),
+          window.Neutralino.window.setSize({ width: 800, height: 600 }),
           new Promise((_, rej) => setTimeout(() => rej(new Error('setSize timeout')), 1500)),
         ]);
-        D('[app] window.setSize(1200, 760) OK');
+        // v0.2.51: janela normal fixa 800x600 (pedido do Marcio): maximizada = monitor inteiro.
+        await window.Neutralino.window.center().catch(() => {});
+        D('[app] window.setSize(800, 600) OK');
       } catch (e) {
         D('[app] window.setSize falhou:', e.message);
       }
@@ -215,7 +217,7 @@ async function bootstrap() {
           D('[app] detectado falso-maximized (W=' + sz.width + ' H=' + sz.height + '), forcando restaurar');
           // setSize tira o maximized e centraliza
           if (typeof window.Neutralino.window.setSize === 'function') {
-            await window.Neutralino.window.setSize({ width: 1200, height: 760 });
+            await window.Neutralino.window.setSize({ width: 800, height: 600 });
             await window.Neutralino.window.center();
             D('[app] falso-maximized corrigido');
           }
@@ -234,16 +236,24 @@ async function bootstrap() {
     let _lastPos = null;
     const checkAndCenter = async () => {
       try {
+        // v0.2.51: minimizada fica em -32000 de proposito (Windows): nao mexer.
+        if (typeof window.Neutralino.window.isMinimized === 'function'
+          && await window.Neutralino.window.isMinimized().catch(() => false)) return;
+        if (document.hidden) return;
         const pos = await window.Neutralino.window.getPosition();
         if (!pos) return;
         // 32767, -32768, -32000 = sentinelas de posicao invalida
-        if (pos.x < -10000 || pos.x > 10000 || pos.y < -10000 || pos.y > 10000) {
+        // v0.2.51: tambem barra de titulo fora da tela (posicao negativa demais ou abaixo do fim).
+        const sh = Number(window.screen?.availHeight || 0);
+        const fora = pos.x < -10000 || pos.x > 10000 || pos.y < -10000 || pos.y > 10000
+          || pos.y < -20 || (sh > 0 && pos.y > sh - 40);
+        if (fora) {
           D('[app] posicao invalida detectada (x=' + pos.x + ' y=' + pos.y + '), recentralizando');
+          if (typeof window.Neutralino.window.setSize === 'function') {
+            await window.Neutralino.window.setSize({ width: 800, height: 600 });
+          }
           if (typeof window.Neutralino.window.center === 'function') {
             await window.Neutralino.window.center();
-          }
-          if (typeof window.Neutralino.window.setSize === 'function') {
-            await window.Neutralino.window.setSize({ width: 1200, height: 760 });
           }
         }
         _lastPos = pos;
@@ -255,6 +265,13 @@ async function bootstrap() {
       clearTimeout(window.__resizeCheckTO);
       window.__resizeCheckTO = setTimeout(checkAndCenter, 200);
     });
+    // v0.2.51: restaurada pela barra de tarefas (ganha foco) -> confere se voltou dentro da tela.
+    if (typeof window.Neutralino?.events?.on === 'function') {
+      window.Neutralino.events.on('windowFocus', () => {
+        clearTimeout(window.__resizeCheckTO);
+        window.__resizeCheckTO = setTimeout(checkAndCenter, 200);
+      }).catch(() => {});
+    }
   }
 
   // 1. Abre o banco (sql.js, sql-wasm.wasm) - com timeout de 60s pra debug
@@ -286,7 +303,7 @@ async function bootstrap() {
       if (cached) versao = cached;
     } catch (_) {}
   }
-  if (!versao) versao = '0.2.50';
+  if (!versao) versao = '0.2.51';
   try { localStorage.setItem('__app_version', versao); } catch (_) {}
   const versaoSpan = document.getElementById('versao-app');
   if (versaoSpan) versaoSpan.textContent = 'v' + versao;
@@ -584,7 +601,7 @@ function renderLogin() {
           ${salvo ? '<button id="btn-sair-gravado" class="login-sair">Sair da conta gravada (' + escapeHtml(salvo.email) + ')</button>' : ''}
         </div>
 
-        <div class="login-rodape">v${window.__appVersion || '0.2.50'}</div>
+        <div class="login-rodape">v${window.__appVersion || '0.2.51'}</div>
       </div>
     </div>
   `;

@@ -4,6 +4,16 @@
 
 ---
 
+## v0.2.51 — 2026-10-30 — Janela com medida fixa (800×600) e nunca fora da tela
+
+**Causa raiz:** o Neutralino grava a posição da janela em `.tmp\window_state.config.json` ao fechar; fechando minimizado ele grava a posição de "minimizada" do Windows (x 32767 / y -32768 ou -32000) e reabre a janela fora da tela ("minimiza e some"). Medidas "automáticas" (1200×760, mín. 900×600) deixavam a janela restaurada com tamanho imprevisível.
+
+**Correção:** `neutralino.config.json` com `useSavedState: false`, `center: true`, janela normal **800×600** (também o mínimo); maximizada = monitor inteiro. No boot (`src/js/app.js`) a janela é posta em 800×600 e centralizada; a checagem de posição inválida agora também vale para barra de título fora da tela, roda quando a janela ganha foco (`windowFocus`, restaurar pela barra de tarefas) e ignora a janela minimizada (que fica em -32000 de propósito).
+
+**Lição:** janela de app Neutralino nunca com posição salva nem medida automática: medida fixa + centralizar + guarda de "fora da tela" no foco.
+
+---
+
 ## v0.2.39 — 2026-08-20 — FIX login de sincronização mentia (2 dias quebrado)
 
 **Causa raiz:** `writeState` em `src/js/backend/core/sync.js:65-75` codificava o JSON em `Uint8Array` (`new TextEncoder().encode(...)`) e passava pra `Neutralino.filesystem.writeFile(path, data)`. Em Neutralino.js v6.3.0, esse padrão **grava 0 bytes silenciosamente** — mesmo bug que `db.js` teve em v0.2.10 com o SQLite (corrigido com certutil). O `try/catch` interno engolia a exceção, o `login()` retornava `ok: true`, o toast "Conectado" aparecia, e o `readState` seguinte não achava o arquivo → caía no `emptyState()` → UI renderizava "Desconectado" + bolinha vermelha. **Prova cruzada**: o arquivo `test-write.txt` (10 bytes, escrito com `writeFile(path, string)`) ESTAVA no disco. Nenhum `sync_state.json` foi criado em 2 dias. String funciona, Uint8Array não.
