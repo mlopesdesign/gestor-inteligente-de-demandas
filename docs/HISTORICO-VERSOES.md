@@ -4,6 +4,10 @@
 
 ---
 
+## v0.2.52 — 2026-10-30 — Janela normal 1280×960
+
+- Janela normal (restaurada) em 1280×960, centralizada (aresta longa 1280, proporção 4:3). O mínimo continua 800×600 e a maximizada ocupa o monitor inteiro.
+
 ## v0.2.51 — 2026-10-30 — Janela com medida fixa (800×600) e nunca fora da tela
 
 **Causa raiz:** o Neutralino grava a posição da janela em `.tmp\window_state.config.json` ao fechar; fechando minimizado ele grava a posição de "minimizada" do Windows (x 32767 / y -32768 ou -32000) e reabre a janela fora da tela ("minimiza e some"). Medidas "automáticas" (1200×760, mín. 900×600) deixavam a janela restaurada com tamanho imprevisível.

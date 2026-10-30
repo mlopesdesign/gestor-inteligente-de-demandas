@@ -1,6 +1,6 @@
 {
   "applicationId": "app.mllopes.gestor",
-  "version": "0.2.51",
+  "version": "0.2.52",
   "defaultMode": "window",
   "port": 8723,
   "url": "/src/index.html",
@@ -27,8 +27,8 @@
   "modes": {
     "window": {
       "title": "Gestor Inteligente",
-      "width": 800,
-      "height": 600,
+      "width": 1280,
+      "height": 960,
       "minWidth": 800,
       "minHeight": 600,
       "center": true,

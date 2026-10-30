@@ -179,12 +179,12 @@ async function bootstrap() {
     if (typeof window.Neutralino?.window?.setSize === 'function') {
       try {
         await Promise.race([
-          window.Neutralino.window.setSize({ width: 800, height: 600 }),
+          window.Neutralino.window.setSize({ width: 1280, height: 960 }),
           new Promise((_, rej) => setTimeout(() => rej(new Error('setSize timeout')), 1500)),
         ]);
-        // v0.2.51: janela normal fixa 800x600 (pedido do Marcio): maximizada = monitor inteiro.
+        // v0.2.52: janela normal fixa 1280x960 (4:3, minimo 800x600; pedido do Marcio): maximizada = monitor inteiro.
         await window.Neutralino.window.center().catch(() => {});
-        D('[app] window.setSize(800, 600) OK');
+        D('[app] window.setSize(1280, 960) OK');
       } catch (e) {
         D('[app] window.setSize falhou:', e.message);
       }
@@ -217,7 +217,7 @@ async function bootstrap() {
           D('[app] detectado falso-maximized (W=' + sz.width + ' H=' + sz.height + '), forcando restaurar');
           // setSize tira o maximized e centraliza
           if (typeof window.Neutralino.window.setSize === 'function') {
-            await window.Neutralino.window.setSize({ width: 800, height: 600 });
+            await window.Neutralino.window.setSize({ width: 1280, height: 960 });
             await window.Neutralino.window.center();
             D('[app] falso-maximized corrigido');
           }
@@ -250,7 +250,7 @@ async function bootstrap() {
         if (fora) {
           D('[app] posicao invalida detectada (x=' + pos.x + ' y=' + pos.y + '), recentralizando');
           if (typeof window.Neutralino.window.setSize === 'function') {
-            await window.Neutralino.window.setSize({ width: 800, height: 600 });
+            await window.Neutralino.window.setSize({ width: 1280, height: 960 });
           }
           if (typeof window.Neutralino.window.center === 'function') {
             await window.Neutralino.window.center();
@@ -303,7 +303,7 @@ async function bootstrap() {
       if (cached) versao = cached;
     } catch (_) {}
   }
-  if (!versao) versao = '0.2.51';
+  if (!versao) versao = '0.2.52';
   try { localStorage.setItem('__app_version', versao); } catch (_) {}
   const versaoSpan = document.getElementById('versao-app');
   if (versaoSpan) versaoSpan.textContent = 'v' + versao;
@@ -601,7 +601,7 @@ function renderLogin() {
           ${salvo ? '<button id="btn-sair-gravado" class="login-sair">Sair da conta gravada (' + escapeHtml(salvo.email) + ')</button>' : ''}
         </div>
 
-        <div class="login-rodape">v${window.__appVersion || '0.2.51'}</div>
+        <div class="login-rodape">v${window.__appVersion || '0.2.52'}</div>
       </div>
     </div>
   `;
