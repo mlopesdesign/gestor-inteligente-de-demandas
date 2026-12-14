@@ -1,3 +1,5 @@
+> **TRAVAS DO MARCIO:** valem neste projeto. Estão no topo de `E:\Projetos\CLAUDE\PADRAO-MARCIO-CLAUDE.md` (seção TRAVAS DO MARCIO). Não copiar aqui.
+
 # AGENTS — Gestor Inteligente de Demandas
 
 > Arquivo de governança para qualquer agente de IA que tocar neste projeto.
@@ -336,3 +338,10 @@ cd E:\Projetos\LOPES FOCUS\android-app
 *Gerado em 14/08/2026 — refeito em 14/08/2026 22:25 BRT após reprovação da entrega em Java. Stack agora: JavaScript + Neutralino + sql.js + WebView2 + NSIS.*
 **Atualizado em 17/08/2026 — adicionados projetos irmãos `wp-api/` (plugin WP) e `android-app/` (Kotlin+Compose). REGRA DE FERRO §9.1: NÃO MEXER NO GESTOR v0.2.22 até Marcio liberar.**
 **Atualizado em 20/08/2026 — Marcio liberou F3+F4. F3 (sync bidirecional) entregue em v0.2.36. F4 (validação end-to-end Android) em validação.**
+
+# AGENTS.md — TIME-SOFTWARE
+Antes de qualquer tarefa, leia E:\Projetos\CLAUDE\PADRAO-MARCIO-CLAUDE.md e TIME-SOFTWARE.md (raiz).
+Stack fixa: Neutralino.js 6.3.0, JavaScript ESM, HTML e CSS puros, sql.js, NSIS. Sem TypeScript, React, Electron ou outro banco.
+Nada de placeholder, tela fictícia, prompt() ou alert().
+Nenhum nome de rota, tabela ou coluna escrito de memória: copiar do código.
+Não renomear arquivos, pastas, rotas ou banco existentes. Arquivos em UTF-8.
