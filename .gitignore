@@ -116,3 +116,10 @@ tools/ui-*.xml
 tools/gestor.db*
 tools/gestor.b64
 tools/check-db*.py
+
+# Arquivos internos de trabalho (nao publicar)
+/AGENTS.md
+/CLAUDE.md
+/ESTADO.md
+/PADRAO-ML-LOPES-DESIGN.md
+/REGISTRO_ACOES.md
