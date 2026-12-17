@@ -182,7 +182,7 @@ async function bootstrap() {
           window.Neutralino.window.setSize({ width: 1280, height: 960 }),
           new Promise((_, rej) => setTimeout(() => rej(new Error('setSize timeout')), 1500)),
         ]);
-        // v0.2.52: janela normal fixa 1280x960 (4:3, minimo 800x600; pedido do Marcio): maximizada = monitor inteiro.
+        // v0.2.53: janela normal fixa 1280x960 (4:3, minimo 800x600; pedido do Marcio): maximizada = monitor inteiro.
         await window.Neutralino.window.center().catch(() => {});
         D('[app] window.setSize(1280, 960) OK');
       } catch (e) {
@@ -303,7 +303,7 @@ async function bootstrap() {
       if (cached) versao = cached;
     } catch (_) {}
   }
-  if (!versao) versao = '0.2.52';
+  if (!versao) versao = '0.2.53';
   try { localStorage.setItem('__app_version', versao); } catch (_) {}
   const versaoSpan = document.getElementById('versao-app');
   if (versaoSpan) versaoSpan.textContent = 'v' + versao;
@@ -601,7 +601,7 @@ function renderLogin() {
           ${salvo ? '<button id="btn-sair-gravado" class="login-sair">Sair da conta gravada (' + escapeHtml(salvo.email) + ')</button>' : ''}
         </div>
 
-        <div class="login-rodape">v${window.__appVersion || '0.2.52'}</div>
+        <div class="login-rodape">v${window.__appVersion || '0.2.53'}</div>
       </div>
     </div>
   `;
@@ -651,7 +651,11 @@ function escapeAttr(s) { return String(s).replace(/"/g, '&quot;').replace(/</g, 
 // O `update.json` mora no GitHub Pages ou no release:
 // https://mlopesdesign.github.io/gestor-inteligente-de-demandas/update.json
 // Formato: { "version": "0.2.7", "notes": "...", "resourcesURL": "https://.../resources.neu" }
-const UPDATE_URL = 'https://mlopesdesign.github.io/gestor-inteligente-de-demandas/update.json';
+// v0.2.53: tenta primeiro o repositorio de distribuicao (-releases) e, se falhar, o antigo.
+const UPDATE_URLS = [
+  'https://mlopesdesign.github.io/gestor-inteligente-de-demandas-releases/update.json',
+  'https://mlopesdesign.github.io/gestor-inteligente-de-demandas/update.json',
+];
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6h
 
 function compararVersao(a, b) {
@@ -667,7 +671,15 @@ function compararVersao(a, b) {
 
 export async function verificarAtualizacao({ silencioso = true } = {}) {
   try {
-    const r = await fetch(UPDATE_URL, { cache: 'no-store' });
+    let r = null;
+    for (const u of UPDATE_URLS) {
+      try {
+        const rr = await fetch(u, { cache: 'no-store' });
+        if (rr.ok) { r = rr; break; }
+        if (!r) r = rr;
+      } catch (_) { /* tenta a proxima */ }
+    }
+    if (!r) throw new Error('sem conexao com o servidor de atualizacao');
     if (!r.ok) {
       if (!silencioso) toast({ tipo: 'erro', titulo: 'AtualizaÃ§Ã£o', corpo: 'NÃ£o consegui verificar (' + r.status + ')' });
       return null;

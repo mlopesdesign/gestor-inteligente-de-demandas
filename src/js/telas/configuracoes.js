@@ -4,8 +4,12 @@ import { escapeHtml, modal, toast } from '../backend/ambiente.js';
 import { topbar, menuLateral } from './_chrome.js';
 import { verificarAtualizacao, aplicarAtualizacao } from '../app.js';
 
-const GH_RELEASES_URL = 'https://api.github.com/repos/mlopesdesign/gestor-inteligente-de-demandas/releases?per_page=15';
-const GH_RELEASES_HTML = 'https://github.com/mlopesdesign/gestor-inteligente-de-demandas/releases';
+// v0.2.53: lista de versoes vem do repositorio -releases; o antigo fica de reserva.
+const GH_RELEASES_URLS = [
+  'https://api.github.com/repos/mlopesdesign/gestor-inteligente-de-demandas-releases/releases?per_page=15',
+  'https://api.github.com/repos/mlopesdesign/gestor-inteligente-de-demandas/releases?per_page=15',
+];
+const GH_RELEASES_HTML = 'https://github.com/mlopesdesign/gestor-inteligente-de-demandas-releases/releases';
 
 let _abaAtiva = 'geral';
 let _releasesCache = null;
@@ -363,10 +367,16 @@ async function carregarHistoricoReleases() {
  if (!host) return;
  host.innerHTML = '<div class="release-vazia">carregando histórico...</div>';
  try {
- const r = await fetch(GH_RELEASES_URL, { headers: { 'Accept': 'application/vnd.github+json' } });
- if (!r.ok) throw new Error('HTTP ' + r.status);
- const lista = await r.json();
- if (!Array.isArray(lista) || lista.length === 0) throw new Error('sem releases');
+ let lista = null;
+ for (const u of GH_RELEASES_URLS) {
+ try {
+ const r = await fetch(u, { headers: { 'Accept': 'application/vnd.github+json' } });
+ if (!r.ok) continue;
+ const l = await r.json();
+ if (Array.isArray(l) && l.length > 0) { lista = l; break; }
+ } catch (_) { /* tenta a proxima */ }
+ }
+ if (!lista) throw new Error('sem releases');
  _releasesCache = lista;
  _releasesErro = null;
  renderizarReleases(lista);
